@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ r.domain }} scored {{ r.score }}/100 — SiteScan{% endblock %}
+{% block nav %}{% if not standalone %}<a class="btn small" href="{{ home_url }}">Scan another site</a>{% endif %}{% endblock %}
+{% block style %}
+  .summary { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: center; margin-top: 18px; }
+  @media (max-width: 640px) { .summary { grid-template-columns: 1fr; text-align: center; } .ring { margin: 0 auto; } }
+  .ring { position: relative; width: 190px; height: 190px; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring .num b { font-size: 54px; line-height: 1; letter-spacing: -2px; }
+  .ring .num span { color: var(--muted); font-size: 14px; }
+  .grade { display: inline-block; font-weight: 800; font-size: 15px; padding: 3px 12px; border-radius: 99px; color: #fff; }
+  .summary h1 { margin: 6px 0 6px; font-size: 28px; letter-spacing: -.4px; word-break: break-all; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  @media (max-width: 640px) { .pills { justify-content: center; } }
+  .pill { font-size: 13px; font-weight: 650; border-radius: 99px; padding: 4px 11px; background: var(--bg); border: 1px solid var(--line); }
+  h2 { font-size: 20px; margin: 34px 0 12px; }
+  details.f { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--low); border-radius: 10px; margin-bottom: 10px; }
+  details.f summary { cursor: pointer; padding: 14px 16px; display: flex; gap: 12px; align-items: baseline; list-style: none; }
+  details.f summary::-webkit-details-marker { display: none; }
+  details.f .body { padding: 0 16px 16px 16px; }
+  details.f .body p { margin: 8px 0; }
+  .sev { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; min-width: 64px; }
+  .cat { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  @media (max-width: 640px) {
+    details.f summary { flex-wrap: wrap; gap: 4px 10px; }
+    details.f summary strong { flex: 1 1 100%; order: 3; }
+    .sev { min-width: 0; }
+    .cat { margin-left: 0; }
+  }
+  .critical { border-left-color: var(--crit) !important; } .critical .sev { color: var(--crit); }
+  .high { border-left-color: var(--high) !important; } .high .sev { color: var(--high); }
+  .medium { border-left-color: var(--med) !important; } .medium .sev { color: var(--med); }
+  .low .sev { color: var(--low); }
+  .fix { background: #f0f4ff; border-radius: 8px; padding: 10px 12px; }
+  code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; font-size: 90%; word-break: break-all; }
+  ul.plain { list-style: none; padding: 0; margin: 0; }
+  ul.plain li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+  ul.plain li:last-child { border: 0; }
+  .ok { color: var(--pass); font-weight: 700; margin-right: 6px; }
+  .i { color: var(--muted); font-weight: 700; margin-right: 6px; }
+  .note { color: var(--muted); font-size: 14px; }
+{% endblock %}
+{% block body %}
+{% set color = '#1f7a4d' if r.score >= 80 else ('#b7791f' if r.score >= 50 else '#b42318') %}
+{% set C = 2 * 3.14159 * 80 %}
+<section class="card summary">
+  <div class="ring" role="img" aria-label="Score {{ r.score }} out of 100">
+    <svg width="190" height="190" viewBox="0 0 190 190">
+      <circle cx="95" cy="95" r="80" fill="none" stroke="#e3e6eb" stroke-width="16"/>
+      <circle cx="95" cy="95" r="80" fill="none" stroke="{{ color }}" stroke-width="16" stroke-linecap="round"
+              stroke-dasharray="{{ C * r.score / 100 }} {{ C }}"/>
+    </svg>
+    <div class="num"><b style="color: {{ color }}">{{ r.score }}</b><span>out of 100</span></div>
+  </div>
+  <div>
+    <span class="grade" style="background: {{ color }}">Grade {{ r.grade }}</span>
+    <h1>{{ r.domain }}</h1>
+    <div class="muted small">Scanned {{ r.started.replace('T', ' ').replace('+00:00', ' UTC') }} · took {{ '%.0f' % r.duration_s }} s</div>
+    {% set c = r.counts %}
+    <div class="pills">
+      {% if c.critical %}<span class="pill" style="color: var(--crit)">{{ c.critical }} critical</span>{% endif %}
+      {% if c.high %}<span class="pill" style="color: var(--high)">{{ c.high }} high</span>{% endif %}
+      {% if c.medium %}<span class="pill" style="color: var(--med)">{{ c.medium }} medium</span>{% endif %}
+      {% if c.low %}<span class="pill">{{ c.low }} low</span>{% endif %}
+      <span class="pill" style="color: var(--pass)">{{ c.passed }} passed</span>
+    </div>
+  </div>
+</section>
+
+{% set problems = r.problems %}
+<h2>{% if problems %}What to fix, most important first{% else %}No problems found{% endif %}</h2>
+{% for f in problems %}
+<details class="f {{ f.severity }}" {% if loop.index <= 3 %}open{% endif %}>
+  <summary><span class="sev">{{ f.severity }}</span><strong>{{ f.title }}</strong><span class="cat">{{ f.category }} · −{{ f.penalty }}</span></summary>
+  <div class="body">
+    {% if f.detail %}<p class="muted small">{{ f.detail }}</p>{% endif %}
+    {% if f.impact %}<p><strong>Why it matters:</strong> {{ f.impact }}</p>{% endif %}
+    {% if f.fix %}<p class="fix"><strong>How to fix:</strong> {{ f.fix | codeify }}</p>{% endif %}
+  </div>
+</details>
+{% endfor %}
+
+{% set passes = r.findings | selectattr('status', 'equalto', 'pass') | list %}
+{% if passes %}
+<h2>What's already good</h2>
+<div class="card"><ul class="plain">
+  {% for f in passes %}<li><span class="ok">✓</span>{{ f.title }}{% if f.detail %} <span class="note">— {{ f.detail }}</span>{% endif %}</li>{% endfor %}
+</ul></div>
+{% endif %}
+
+{% set notes = r.findings | selectattr('status', 'in', ['info', 'error']) | list %}
+{% if notes %}
+<h2>Notes</h2>
+<div class="card"><ul class="plain">
+  {% for f in notes %}<li><span class="i">{{ '!' if f.status == 'error' else 'i' }}</span>{{ f.title }}{% if f.detail %} <span class="note">— {{ f.detail }}</span>{% endif %}</li>{% endfor %}
+</ul></div>
+{% endif %}
+
+<p class="note" style="margin-top: 24px">
+  How the score works: everyone starts at 100. Each problem subtracts points by severity (critical 25, high 15, medium 8, low 3),
+  with at most {{ cap }} points lost per category. Any critical problem caps the score at {{ ceiling }}.
+</p>
+{% if not standalone %}<p><a href="{{ json_url }}">Download raw results (JSON)</a></p>{% endif %}
+{% endblock %}

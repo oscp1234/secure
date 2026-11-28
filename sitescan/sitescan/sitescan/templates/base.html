@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SiteScan — Website Security Score{% endblock %}</title>
+<meta name="description" content="Free website security score. Check SSL, security headers, email spoofing protection, outdated software and exposed services in seconds.">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #14171f; --muted: #5d6573; --line: #e3e6eb;
+    --brand: #2f5bea; --brand-ink: #fff;
+    --crit: #b42318; --high: #d1421b; --med: #b7791f; --low: #5d6573; --pass: #1f7a4d;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: var(--brand); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+  header.top { padding: 18px 0; }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 800; font-size: 20px; color: var(--ink); text-decoration: none; letter-spacing: -.3px; }
+  .logo span { color: var(--brand); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  form.scan { display: flex; gap: 10px; flex-wrap: wrap; }
+  form.scan input[type=text] { flex: 1 1 320px; font-size: 18px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 10px; outline: none; }
+  form.scan input[type=text]:focus { border-color: var(--brand); }
+  button, .btn { font: inherit; font-weight: 650; background: var(--brand); color: var(--brand-ink); border: 0; border-radius: 10px; padding: 14px 22px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button[disabled] { opacity: .65; cursor: wait; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  .err { background: #fdecea; color: var(--crit); border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
+  footer { padding: 40px 0 30px; font-size: 13px; color: var(--muted); }
+  {% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="{{ home_url or '/' }}">Site<span>Scan</span></a>
+  {% block nav %}{% endblock %}
+</div></header>
+<main class="wrap">
+{% block body %}{% endblock %}
+</main>
+<footer><div class="wrap">
+  Passive check only: SiteScan looks at what any visitor or public database can see. It does not log in, guess pages or attack your site.
+  A good score is not a guarantee of security.
+</div></footer>
+{% block script %}{% endblock %}
+</body>
+</html>

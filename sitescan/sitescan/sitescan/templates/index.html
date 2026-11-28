@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block style %}
+  .hero { text-align: center; padding: 48px 0 28px; }
+  .hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.12; margin: 0 0 12px; letter-spacing: -.8px; }
+  .hero p { font-size: 19px; color: var(--muted); margin: 0 auto 28px; max-width: 620px; }
+  .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 28px; }
+  .checks .card { padding: 18px; }
+  .checks h3 { margin: 0 0 4px; font-size: 16px; }
+  .checks p { margin: 0; font-size: 14px; color: var(--muted); }
+  .spinner { display: none; margin-top: 16px; color: var(--muted); }
+  .loading .spinner { display: block; }
+{% endblock %}
+{% block body %}
+<section class="hero">
+  <h1>How secure is your website?</h1>
+  <p>Get a free security score in about 20 seconds, with plain-language fixes for every problem.</p>
+  <div class="card" id="box">
+    <form class="scan" method="get" action="{{ url_for('scan_page') }}" id="scanform">
+      <input type="text" name="domain" placeholder="yourwebsite.com" value="{{ domain or '' }}" autofocus required
+             autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Website address">
+      <button type="submit" id="go">Scan my site</button>
+    </form>
+    <div class="spinner">Checking SSL, headers, email security and more… this takes 10–30 seconds.</div>
+    {% if error %}<div class="err">{{ error }}</div>{% endif %}
+  </div>
+</section>
+<section class="checks">
+  <div class="card"><h3>SSL / HTTPS</h3><p>Certificate validity and expiry, HTTPS redirect, old TLS versions.</p></div>
+  <div class="card"><h3>Security headers</h3><p>HSTS, Content-Security-Policy, clickjacking and MIME-sniffing protection.</p></div>
+  <div class="card"><h3>Email spoofing</h3><p>SPF, DKIM and DMARC — can scammers send email as you?</p></div>
+  <div class="card"><h3>Outdated software</h3><p>WordPress and JavaScript libraries with known vulnerabilities.</p></div>
+  <div class="card"><h3>DNS</h3><p>Subdomain takeover risk and certificate authority restrictions.</p></div>
+  <div class="card"><h3>Exposure</h3><p>Open databases or remote-access ports, and malware blacklists.</p></div>
+</section>
+{% endblock %}
+{% block script %}
+<script>
+  document.getElementById('scanform').addEventListener('submit', function () {
+    document.getElementById('box').classList.add('loading');
+    var b = document.getElementById('go'); b.disabled = true; b.textContent = 'Scanning…';
+  });
+  // Reset the button if the user comes back with the browser's Back button.
+  window.addEventListener('pageshow', function () {
+    document.getElementById('box').classList.remove('loading');
+    var b = document.getElementById('go'); b.disabled = false; b.textContent = 'Scan my site';
+  });
+</script>
+{% endblock %}

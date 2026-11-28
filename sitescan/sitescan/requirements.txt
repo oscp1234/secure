@@ -1,0 +1,5 @@
+flask>=3.0
+requests>=2.31
+dnspython>=2.4
+waitress>=3.0   # production web server that works on Windows
+gunicorn>=22.0; sys_platform != "win32"   # production web server for Linux hosting
